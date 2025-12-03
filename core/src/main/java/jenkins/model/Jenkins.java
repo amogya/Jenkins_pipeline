@@ -319,6 +319,7 @@ import org.kohsuke.accmod.restrictions.Beta;
 import org.kohsuke.accmod.restrictions.DoNotUse;
 import org.kohsuke.accmod.restrictions.NoExternalUse;
 import org.kohsuke.args4j.Argument;
+import org.kohsuke.stapler.DataBoundSetter;
 import org.kohsuke.stapler.HttpRedirect;
 import org.kohsuke.stapler.HttpResponse;
 import org.kohsuke.stapler.HttpResponses;
@@ -346,6 +347,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.xml.sax.InputSource;
+
 
 /**
  * Root object of the system.
@@ -471,6 +473,8 @@ public class Jenkins extends AbstractCIBase implements DirectlyModifiableTopLeve
      * Message displayed in the top page.
      */
     private String systemMessage;
+
+    private String systemMessageSeverity = "info";
 
     private MarkupFormatter markupFormatter;
 
@@ -1681,6 +1685,17 @@ public class Jenkins extends AbstractCIBase implements DirectlyModifiableTopLeve
      */
     public String getSystemMessage() {
         return systemMessage;
+    }
+
+    // Getter returns String
+    public synchronized String getSystemMessageSeverity() {
+        return systemMessageSeverity != null ? systemMessageSeverity : "info";
+    }
+
+    @DataBoundSetter
+    public synchronized void setSystemMessageSeverity(String systemMessageSeverity) throws java.io.IOException {
+        this.systemMessageSeverity = systemMessageSeverity;
+        save();
     }
 
     /**
@@ -4050,6 +4065,10 @@ public class Jenkins extends AbstractCIBase implements DirectlyModifiableTopLeve
             JSONObject json = req.getSubmittedForm();
 
             systemMessage = Util.nullify(req.getParameter("system_message"));
+            systemMessageSeverity = Util.nullify(req.getParameter("systemMessageSeverity"));
+            if (systemMessageSeverity == null) {
+                systemMessageSeverity = "info"; // ensure default
+            }
 
             boolean result = true;
             for (Descriptor<?> d : Functions.getSortedDescriptorsForGlobalConfigUnclassified())
